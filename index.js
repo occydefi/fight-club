@@ -2,6 +2,7 @@ require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
 const crypto = require("crypto");
+const ai = require("./ai");
 
 const app = express();
 const PORT = 3020;
@@ -262,6 +263,32 @@ function seedDemo() {
   
   fights.set(demoFight.id, demoFight);
 }
+
+// AI-powered endpoints
+app.post("/api/ai/analyze-fight", async (req, res) => {
+  try {
+    const { topic, challengerPrediction, opponentPrediction } = req.body;
+    const analysis = await ai.analyzeFight(topic || "SOL price prediction", challengerPrediction || "bullish", opponentPrediction || "bearish");
+    res.json({ success: true, analysis });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.post("/api/ai/generate-challenge", async (req, res) => {
+  try {
+    const { agentName } = req.body;
+    const challenge = await ai.generateChallenge(agentName || "Anonymous Fighter");
+    res.json({ success: true, challenge });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+app.get("/api/ai/evaluate/:agentId", async (req, res) => {
+  try {
+    const agent = agents.get(req.params.agentId);
+    if (!agent) return res.status(404).json({ error: "Agent not found" });
+    const evaluation = await ai.evaluateAgent(agent);
+    res.json({ success: true, agent: agent.name, evaluation });
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
 
 seedDemo();
 
